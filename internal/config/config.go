@@ -15,9 +15,9 @@ type Config struct {
 	CurrentUserName string `json:"current_user_name"`
 }
 
-func (c *Config) SetUser(name string) {
+func (c *Config) SetUser(name string) error {
 	c.CurrentUserName = name
-	write(*c)
+	return write(*c)
 }
 
 
