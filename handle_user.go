@@ -55,6 +55,24 @@ func handlerRegister(s *state, cmd command) error {
 }
 
 
+func handlerUsers(s *state, cmd command) error {
+	names, err := s.db.GetUsers(context.Background())
+	if err != nil {
+		return errors.New("Could not fetch users!")
+	}
+
+	for _, name := range names {
+		if name == s.cfg.CurrentUserName {
+			fmt.Printf("* %s (current)\n", name)
+		} else {
+			fmt.Printf("* %s\n", name)
+		}
+	}
+
+	return nil
+}
+
+
 func handlerReset(s *state, cmd command) error {
 	err := s.db.DeleteUsers(context.Background())
 	if err != nil {
