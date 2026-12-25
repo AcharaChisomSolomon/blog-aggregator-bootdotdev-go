@@ -1,5 +1,7 @@
 package main
 
+import "fmt"
+
 
 type command struct {
 	name      string
@@ -16,7 +18,7 @@ func (c *commands) run(s *state, cmd command) error {
 	if exists {
 		return function(s, cmd)
 	}
-	return nil
+	return fmt.Errorf("command '%s' does not exist!", cmd.name)
 }
 
 func (c *commands) register(name string, f func(*state, command)error) {
