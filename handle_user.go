@@ -78,19 +78,3 @@ func handlerReset(s *state, cmd command) error {
 	fmt.Println("Users successfully reset")
 	return nil
 }
-
-func getLoggedInUserID(s *state) (uuid.UUID, error) {
-	if s.cfg.CurrentUserName == "" {
-		return uuid.UUID{}, errors.New("No logged in User found!")
-	}
-
-	user, err := s.db.GetUser(context.Background(), s.cfg.CurrentUserName)
-	if err != nil {
-		return uuid.UUID{}, fmt.Errorf(
-			"'%s' not found among registered users!", 
-			s.cfg.CurrentUserName,
-		)
-	}
-
-	return user.ID, nil
-}

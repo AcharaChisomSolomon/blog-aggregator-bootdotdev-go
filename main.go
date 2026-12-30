@@ -32,8 +32,11 @@ func main() {
 	cliCommands.register("reset", handlerReset)
 	cliCommands.register("users", handlerUsers)
 	cliCommands.register("agg", handlerAgg)
-	cliCommands.register("addfeed", handlerAddFeed)
 	cliCommands.register("feeds", handlerFeeds)
+	cliCommands.register("addfeed", middlewareLoggedIn(handlerAddFeed))
+	cliCommands.register("follow", middlewareLoggedIn(handlerFollowFeed))
+	cliCommands.register("following", middlewareLoggedIn(handlerFollowing))
+	cliCommands.register("unfollow", middlewareLoggedIn(handlerUnfollow))
 
 	if len(os.Args) < 2 {
 		fmt.Println("no command given!!!")
