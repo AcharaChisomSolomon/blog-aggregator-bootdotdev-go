@@ -6,9 +6,7 @@ import (
 	"os"
 )
 
-
 const configFileName = ".gatorconfig.json"
-
 
 type Config struct {
 	DbURL           string `json:"db_url"`
@@ -19,7 +17,6 @@ func (c *Config) SetUser(name string) error {
 	c.CurrentUserName = name
 	return write(*c)
 }
-
 
 func Read() Config {
 	configFilePath, err := getConfigFilePath()
@@ -61,6 +58,6 @@ func write(cfg Config) error {
 	if err := os.WriteFile(configFilePath, data, 0600); err != nil {
 		return err
 	}
-	
+
 	return nil
 }

@@ -10,7 +10,6 @@ import (
 	"github.com/google/uuid"
 )
 
-
 func handlerLogin(s *state, cmd command) error {
 	if len(cmd.arguments) != 1 {
 		return errors.New("Login expects <user-name> as an argument alone")
@@ -28,7 +27,6 @@ func handlerLogin(s *state, cmd command) error {
 	fmt.Printf("'%s' has been successfully logged in.\n", s.cfg.CurrentUserName)
 	return nil
 }
-
 
 func handlerRegister(s *state, cmd command) error {
 	if len(cmd.arguments) != 1 {
@@ -54,7 +52,6 @@ func handlerRegister(s *state, cmd command) error {
 	return nil
 }
 
-
 func handlerUsers(s *state, cmd command) error {
 	names, err := s.db.GetUsers(context.Background())
 	if err != nil {
@@ -72,7 +69,6 @@ func handlerUsers(s *state, cmd command) error {
 	return nil
 }
 
-
 func handlerReset(s *state, cmd command) error {
 	err := s.db.DeleteUsers(context.Background())
 	if err != nil {
@@ -81,4 +77,20 @@ func handlerReset(s *state, cmd command) error {
 
 	fmt.Println("Users successfully reset")
 	return nil
+}
+
+func getLoggedInUserID(s *state) (uuid.UUID, error) {
+	if s.cfg.CurrentUserName == "" {
+		return uuid.UUID{}, errors.New("No logged in User found!")
+	}
+
+	user, err := s.db.GetUser(context.Background(), s.cfg.CurrentUserName)
+	if err != nil {
+		return uuid.UUID{}, fmt.Errorf(
+			"'%s' not found among registered users!", 
+			s.cfg.CurrentUserName,
+		)
+	}
+
+	return user.ID, nil
 }
