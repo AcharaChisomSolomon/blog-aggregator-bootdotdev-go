@@ -2,13 +2,34 @@ package main
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
+	"log"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/AcharaChisomSolomon/blog-aggregator-bootdotdev-go/internal/database"
 	"github.com/google/uuid"
 )
+
+func parseFlexibleDate(dateStr string) (time.Time, error) {
+    formats := []string{
+        time.RFC1123Z,
+        time.RFC1123,
+        time.RFC3339,
+        time.RFC822,
+    }
+
+    for _, layout := range formats {
+        if t, err := time.Parse(layout, dateStr); err == nil {
+            return t, nil
+        }
+    }
+
+    return time.Time{}, fmt.Errorf("could not parse date %q with known formats", dateStr)
+}
 
 func scrapeFeeds(s *state) error {
 	nextFeedInfo, err := s.db.GetNextFeedToFetch(context.Background())
@@ -25,9 +46,38 @@ func scrapeFeeds(s *state) error {
 		return err
 	}
 
-	fmt.Printf("Items in feed '%s'\n", nextFeedInfo.Name)
 	for _, blog := range feed.Channel.Item {
-		fmt.Printf("  - Title: %s\n", blog.Title)
+		date, dateErr := parseFlexibleDate(blog.PubDate)
+
+		_, err := s.db.CreatePost(
+			context.Background(),
+			database.CreatePostParams{
+				ID: uuid.New(),
+				CreatedAt:   time.Now(),
+				UpdatedAt:   time.Now(),
+				Title:       blog.Title,
+				Url:         blog.Link,
+				Description: sql.NullString{
+					String: blog.Description,
+					Valid:  blog.Description != "",
+				},
+				PublishedAt: sql.NullTime{
+					Time:  date,
+					Valid: dateErr == nil,
+				},
+				FeedID: nextFeedInfo.ID,
+			},
+		)
+		if err != nil {
+			if strings.Contains(
+				err.Error(), 
+				"duplicate key value violates unique constraint",
+				) {
+				continue
+			} else {
+				log.Printf("%v\n", err)
+			}
+		}
 	}
 
 	return nil
@@ -49,6 +99,40 @@ func handlerAgg(s *state, cmd command) error {
 	for ; ; <-ticker.C {
 		scrapeFeeds(s)
 	}
+}
+
+func handlerBrowse(s *state, cmd command, user database.User) error {
+	limit := 2
+	if len(cmd.arguments) >= 1 {
+		if val, err := strconv.Atoi(cmd.arguments[0]); err != nil {
+			return errors.New("argument, if provided should be an integer!")
+		} else {
+			limit = val
+		}
+	}
+
+	posts, err := s.db.GetPostsForUser(
+		context.Background(),
+		database.GetPostsForUserParams{
+			UserID: user.ID,
+			Limit:  int32(limit),
+		},
+	)
+	if err != nil {
+		return err
+	}
+
+	fmt.Println("Your Posts:")
+	for _, post := range posts {
+		fmt.Printf(
+			"  - Title: %s; Description: %s; URL: %s\n",
+			post.Title,
+			post.Description.String,
+			post.Url,
+		)
+	}
+
+	return nil
 }
 
 func handlerAddFeed(s *state, cmd command, user database.User) error {

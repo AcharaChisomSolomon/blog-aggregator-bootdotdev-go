@@ -37,6 +37,7 @@ func main() {
 	cliCommands.register("follow", middlewareLoggedIn(handlerFollowFeed))
 	cliCommands.register("following", middlewareLoggedIn(handlerFollowing))
 	cliCommands.register("unfollow", middlewareLoggedIn(handlerUnfollow))
+	cliCommands.register("browse", middlewareLoggedIn(handlerBrowse))
 
 	if len(os.Args) < 2 {
 		fmt.Println("no command given!!!")
