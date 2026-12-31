@@ -13,7 +13,7 @@ posts in PostgreSQL.
 Install the `gator` command from this module:
 
 ```sh
-go gator github.com/AcharaChisomSolomon/blog-aggregator-bootdotdev-go/cmd/gator@latest
+go install github.com/AcharaChisomSolomon/blog-aggregator-bootdotdev-go/cmd/gator@latest
 ```
 
 Make sure Go's binary directory (usually `$(go env GOPATH)/bin`, or `~/go/bin`)
@@ -74,6 +74,7 @@ gator agg 1m                      # Fetch feeds every minute
 
 `agg` keeps running and fetches posts on the specified interval (for example,
 `30s` or `1h`). Run it in a separate terminal while using other commands.
+
 `addfeed` automatically follows the new feed for the current user. Other
 available commands include `follow <feed-url>` and
 `unfollow <feed-url>`.
