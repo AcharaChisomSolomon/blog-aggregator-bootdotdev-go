@@ -10,17 +10,45 @@ import (
 	"github.com/google/uuid"
 )
 
-func handlerAgg(s *state, cmd command) error {
-	feed, err := fetchFeed(
-		context.Background(),
-		"https://www.wagslane.dev/index.xml",
-	)
+func scrapeFeeds(s *state) error {
+	nextFeedInfo, err := s.db.GetNextFeedToFetch(context.Background())
 	if err != nil {
 		return err
 	}
 
-	fmt.Printf("%+v\n", feed)
+	if err := s.db.MarkFeedFetched(context.Background(), nextFeedInfo.ID); err != nil {
+		return err
+	}
+
+	feed, err := fetchFeed(context.Background(), nextFeedInfo.Url)
+	if err != nil {
+		return err
+	}
+
+	fmt.Printf("Items in feed '%s'\n", nextFeedInfo.Name)
+	for _, blog := range feed.Channel.Item {
+		fmt.Printf("  - Title: %s\n", blog.Title)
+	}
+
 	return nil
+}
+
+func handlerAgg(s *state, cmd command) error {
+	if len(cmd.arguments) != 1 {
+		return errors.New("requires argument <time_between_reqs>!")
+	}
+
+	timeBetweenReqs, err := time.ParseDuration(cmd.arguments[0])
+	if err != nil {
+		return err
+	}
+
+	fmt.Printf("Collecting feeds every %v\n", timeBetweenReqs)
+
+	ticker := time.NewTicker(timeBetweenReqs)
+	for ; ; <-ticker.C {
+		scrapeFeeds(s)
+	}
 }
 
 func handlerAddFeed(s *state, cmd command, user database.User) error {

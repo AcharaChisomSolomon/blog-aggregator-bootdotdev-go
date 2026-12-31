@@ -58,6 +58,10 @@ func handlerUsers(s *state, cmd command) error {
 		return errors.New("Could not fetch users!")
 	}
 
+	if len(names) == 0 {
+		fmt.Println("No users registered yet!")
+	}
+
 	for _, name := range names {
 		if name == s.cfg.CurrentUserName {
 			fmt.Printf("* %s (current)\n", name)
