@@ -13,7 +13,7 @@ posts in PostgreSQL.
 Install the `gator` command from this module:
 
 ```sh
-go install -o gator github.com/AcharaChisomSolomon/blog-aggregator-bootdotdev-go@latest
+go gator github.com/AcharaChisomSolomon/blog-aggregator-bootdotdev-go/cmd/gator@latest
 ```
 
 Make sure Go's binary directory (usually `$(go env GOPATH)/bin`, or `~/go/bin`)
